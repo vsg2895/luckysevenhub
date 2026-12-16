@@ -14,14 +14,9 @@ import OfferVisitTracker from '@/components/OfferVisitTracker'
 
 const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME ?? ''
 
-/*
- * `sizes` for the offer banner. NOT the page width any more: the banner now
- * sits inside the ~2fr content column, so from lg it is about 62% of the 90rem
- * measure (940px) rather than all of it. Below lg the column is the full width
- * and the two narrow clauses still apply.
- */
+/** `sizes` for the page-wide banner: the 90rem container less its 16 / 24 / 32px gutters, as on winpalack. */
 const BANNER_SIZES =
-  '(min-width: 1504px) 940px, (min-width: 1024px) 62vw, (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)'
+  '(min-width: 1504px) 1440px, (min-width: 1024px) calc(100vw - 4rem), (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -229,11 +224,65 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
           <Link href="/" className="-my-3 inline-block py-3 hover:text-brand">Home</Link>/<Link href="/special-offers" className="-my-3 inline-block py-3 hover:text-brand">Special Offers</Link>/<b className="font-semibold text-ink">{offer.title}</b>
         </nav>
 
-        {/* Below lg the coupon comes FIRST (order-first), so the Claim
-            button sits right under the breadcrumb instead of after the
-            description and the steps; from lg it is the side column again.
-            The banner moved down into the content column for the same
-            reason — see the comment on it. */}
+        {/* The banner, laid out as on winpalack: the artwork whole (object-contain)
+            in a 16:6 frame straight under the breadcrumb, and nothing at all for
+            an offer without artwork. `preload` + `fetchPriority`, not `priority`: in
+            Next 16 `priority` emits the preload at the browser's default Low
+            priority, and this image is the mobile LCP. */}
+        {banner && (
+          <div className="relative mt-6 aspect-[16/6] overflow-hidden rounded-2xl">
+            <Image src={banner} alt={offer.title} fill className="object-contain object-center" sizes={BANNER_SIZES} preload fetchPriority="high" />
+          </div>
+        )}
+
+        {/* CLAIM FIRST, straight under the artwork and above the title
+            (moved out of the side sheet 2026-12-16). The button used to live only
+            in that sheet: close to the top on a phone, because the sheet stacks
+            first, but never under the image, and on a desktop it was a screen down
+            the right-hand column. The sheet keeps the terms; this is the button.
+            Full width below sm, its own width above it. */}
+        {(offer.terms?.expired || showClaim || offer.casino) && (
+          <div className="mt-7 flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
+            {/* An EXPIRED offer keeps its page — the URL stays valid and the
+                terms stay readable — but it must never be presented as
+                claimable: the CTA is replaced with a plain statement, so a
+                visitor who followed an old link understands why there is
+                nothing to press. */}
+            {offer.terms?.expired ? (
+              <p className="rounded-xl border-2 border-brand bg-white px-4 py-3 text-sm text-muted">
+                This offer ended
+                {offer.terms.expires_at ? (
+                  <> on <time dateTime={offer.terms.expires_at}>{offer.terms.expires_at}</time></>
+                ) : null}
+                . It is no longer available to claim.{' '}
+                <Link href="/special-offers" className="font-bold text-brand underline underline-offset-4">
+                  See current offers
+                </Link>
+              </p>
+            ) : (
+              // Claim shows whenever the offer HAS a link, whatever bonus type it is filed
+              // under. It used to be the Special Offers type alone, which meant a Free
+              // Spins or Cashback bonus with a perfectly good link rendered no way to
+              // take it.
+              showClaim && (
+                <a href={offer.affiliate_url!} target="_blank" rel="nofollow sponsored noopener" className="btn-blue flex min-h-12 w-full sm:w-auto items-center justify-center px-6 text-[15px] font-bold">
+                  {COPY.specialOffers.claim}
+                </a>
+              )
+            )}
+            {offer.casino && (
+              <Link href={`/casinos/${offer.casino.slug}`} className="btn-white flex min-h-12 w-full sm:w-auto items-center justify-center px-6 text-[15px] font-bold">
+                Read the full review →
+              </Link>
+            )}
+          </div>
+        )}
+
+
+        {/* Below lg the coupon comes first (order-first), so the wagering
+            requirement is read before the description and the steps; from lg
+            it is the side column. The Claim button no longer lives in it — it
+            sits under the artwork, above the title. */}
         <div className="mt-11 flex flex-col gap-9 lg:flex-row lg:items-start">
           <div className="min-w-0 lg:flex-[2_1_520px]">
             {kicker && <p className="mb-2.5 text-[13px] font-bold uppercase tracking-[0.08em] text-faint">{kicker}</p>}
@@ -248,18 +297,6 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
                 </>
               )}
             </p>
-
-            {/* The banner, laid out as on winpalack but INSIDE the content column and
-                below the heading: the Claim button lives in the sheet beside this
-                column, which stacks FIRST on a phone, so a 16:6 band of artwork above
-                it pushed the button off the screen. `preload` + `fetchPriority`, not
-                `priority`: in Next 16 `priority` emits the preload at the browser's
-                default Low priority, and this image is still the mobile LCP. */}
-            {banner && (
-              <div className="relative mt-6 aspect-[16/6] overflow-hidden rounded-2xl">
-                <Image src={banner} alt={offer.title} fill className="object-contain object-center" sizes={BANNER_SIZES} preload fetchPriority="high" />
-              </div>
-            )}
 
             {facts.length > 0 && (
               <dl className={`mb-[38px] mt-[26px] grid grid-cols-1 gap-3.5 ${['', 'sm:grid-cols-1', 'sm:grid-cols-2', 'sm:grid-cols-3'][facts.length]}`}>
@@ -310,39 +347,6 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
               )}
             </div>
 
-            {/* An EXPIRED offer keeps its page — the URL stays valid and the
-                terms stay readable — but it must never be presented as
-                claimable: the CTA is replaced with a plain statement, so a
-                visitor who followed an old link understands why there is
-                nothing to press. */}
-            {offer.terms?.expired ? (
-              <p className="mt-[18px] rounded-xl border-2 border-brand bg-white px-4 py-3 text-sm text-muted">
-                This offer ended
-                {offer.terms.expires_at ? (
-                  <> on <time dateTime={offer.terms.expires_at}>{offer.terms.expires_at}</time></>
-                ) : null}
-                . It is no longer available to claim.{' '}
-                <Link href="/special-offers" className="font-bold text-brand underline underline-offset-4">
-                  See current offers
-                </Link>
-              </p>
-            ) : (
-              // Claim shows whenever the offer HAS a link, whatever bonus type it is filed
-              // under. It used to be the Special Offers type alone, which meant a Free
-              // Spins or Cashback bonus with a perfectly good link rendered no way to
-              // take it.
-              showClaim && (
-                <a href={offer.affiliate_url!} target="_blank" rel="nofollow sponsored noopener" className="btn-blue mt-[18px] flex min-h-12 w-full items-center justify-center px-6 text-[15px] font-bold">
-                  {COPY.specialOffers.claim}
-                </a>
-              )
-            )}
-            {offer.casino && (
-              <Link href={`/casinos/${offer.casino.slug}`} className="btn-white mt-2.5 flex min-h-12 w-full items-center justify-center px-6 text-[15px] font-bold">
-                Read the full review →
-              </Link>
-            )}
-            <p className="mt-3 text-xs text-[#5a5130]">18+ · Gamble responsibly.</p>
           </aside>
         </div>
 
@@ -357,6 +361,11 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             </ul>
           </section>
         )}
+
+        {/* The 18+ line CLOSES the page (moved here 2026-12-16). It used to sit
+            in the side sheet under the Claim button; the owner asked for it at the
+            foot of the page. Same words — only the position moved. */}
+        <p className="mt-12 text-xs text-[#5a5130]">18+ · Gamble responsibly.</p>
       </main>
     </>
   )
