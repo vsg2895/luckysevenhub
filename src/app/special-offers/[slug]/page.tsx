@@ -279,10 +279,11 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
         )}
 
 
-        {/* Below lg the coupon comes first (order-first), so the wagering
-            requirement is read before the description and the steps; from lg
-            it is the side column. The Claim button no longer lives in it — it
-            sits under the artwork, above the title. */}
+        {/* The coupon is the side column from lg and follows the content
+            below it. It used to be `order-first`, to put the Claim button it
+            carried near the top of a phone screen; the button now sits under
+            the artwork, and the sheet coming first only pushed the title a
+            screen down. */}
         <div className="mt-11 flex flex-col gap-9 lg:flex-row lg:items-start">
           <div className="min-w-0 lg:flex-[2_1_520px]">
             {kicker && <p className="mb-2.5 text-[13px] font-bold uppercase tracking-[0.08em] text-faint">{kicker}</p>}
@@ -335,7 +336,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             )}
           </div>
 
-          <aside aria-labelledby="bonus-terms" className="coupon order-first min-w-0 rounded-[24px] border-2 border-brand bg-accent p-6 shadow-[0_6px_0_var(--color-brand-dark)] lg:sticky lg:top-24 lg:order-none lg:flex-[1_1_300px]">
+          <aside aria-labelledby="bonus-terms" className="coupon min-w-0 rounded-[24px] border-2 border-brand bg-accent p-6 shadow-[0_6px_0_var(--color-brand-dark)] lg:sticky lg:top-24 lg:flex-[1_1_300px]">
             <h2 id="bonus-terms" className="font-display text-xl font-bold text-ink">Before you claim</h2>
             <div className="mt-2.5">
               {offer.terms && <BonusTerms terms={offer.terms} />}
