@@ -68,7 +68,7 @@ export default function NewsletterForm() {
       </div>
 
       <div className="w-full min-w-0 flex-[0_1_420px]">
-        <form onSubmit={onSubmit} className="relative flex gap-2">
+        <form onSubmit={onSubmit} className="relative flex flex-col gap-2 sm:flex-row">
 
           {/* HONEYPOT. Never shown, never focusable, never autofilled — a human
               cannot reach it, a naive bot fills every field it finds. The server
