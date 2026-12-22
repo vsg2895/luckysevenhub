@@ -433,7 +433,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
           <section className="mt-12" aria-labelledby="key-terms">
             <h2 id="key-terms" className="mb-4 font-display text-[24px] font-bold text-ink sm:text-[30px]">{copy?.terms_heading ?? 'Key terms'}</h2>
             <div className="coupon rounded-[24px] border-2 border-brand bg-accent p-6 shadow-[0_6px_0_var(--color-brand-dark)]">
-              <BonusTerms terms={offer.terms} />
+              <BonusTerms terms={offer.terms} copy={copy} />
               {offer.casino && (
                 <div className="flex justify-between gap-3 border-b-2 border-dashed border-brand/30 py-2.5 font-semibold">
                   <span className="text-[#5a5130]">{copy?.terms_offer_by ?? 'Offer by'}</span>
