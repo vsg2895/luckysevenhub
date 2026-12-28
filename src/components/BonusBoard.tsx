@@ -100,7 +100,7 @@ export default function BonusBoard({ sections }: { sections: BonusSection[] }) {
                 className="flex min-h-12 cursor-pointer items-center justify-between gap-2.5 whitespace-nowrap rounded-[14px] px-3.5 text-[15px] font-bold text-muted transition-colors hover:text-ink peer-checked:bg-white peer-checked:text-ink peer-checked:shadow-[0_2px_0_var(--color-line-soft)] peer-focus-visible:outline-3 peer-focus-visible:outline-accent peer-checked:[&>span]:bg-accent peer-checked:[&>span]:text-ink"
               >
                 {section.name}
-                <span className="rounded-full bg-white px-2 py-0.5 text-xs text-faint">{section.offers_count}</span>
+                <span className="rounded-full bg-white px-2 py-0.5 text-xs text-faint">{section.offers_count}<span className="sr-only"> offers in total</span></span>
               </label>
             </span>
           ))}
