@@ -57,7 +57,7 @@ export function OfferRow({ offer, eyebrow, logo: logoOverride }: { offer: Specia
           <a
             href={offer.affiliate_url!}
             target="_blank"
-            rel="nofollow sponsored noopener"
+            rel="nofollow sponsored noopener" data-offer-id={offer.id}
             className="btn-blue inline-flex min-h-11 flex-1 items-center justify-center px-4 text-sm font-bold sm:flex-none"
           >
             Claim ↗
