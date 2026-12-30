@@ -384,6 +384,12 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
                 </a>
                 <p className="mt-3 text-[13px] text-muted">{microcopy}</p>
               </>
+            ) : copy?.no_link_note ? (
+              /* An offer with NO affiliate link renders nothing here by
+                  default — the page simply has no button. The note appears only
+                  once an editor writes one, so wiring this field cannot put a
+                  sentence on a page that never had it. */
+              <p className="mt-6 rounded-xl border-2 border-brand bg-white px-4 py-3 text-sm text-muted">{copy.no_link_note}</p>
             ) : null}
 
             <p className="mt-5 flex flex-wrap items-center gap-2 text-sm font-semibold text-muted">
@@ -471,7 +477,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
               <Link href={`/bonuses/${offer.bonus_category_slug}`} className="inline-flex min-h-11 items-center font-bold text-brand hover:text-brand-dark">{copy?.more_show_all ?? 'View all →'}</Link>
             </div>
             <ul role="list" className="mt-5 flex flex-col gap-3">
-              {moreOffers.map((o) => <OfferRow key={o.id} offer={o} />)}
+              {moreOffers.map((o) => <OfferRow key={o.id} offer={o} cta={copy?.more_card_cta} />)}
             </ul>
           </section>
         )}

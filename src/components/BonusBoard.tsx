@@ -23,7 +23,12 @@ function initials(name: string): string {
  * Special Offers type, and only when the offer has an affiliate link (the
  * link-less case falls back to Details, which reaches the same offer page).
  */
-export function OfferRow({ offer, eyebrow, logo: logoOverride }: { offer: SpecialOffer; eyebrow?: string | null; logo?: string | null }) {
+/**
+ * `cta` renames the call to action for ONE caller — the offer page's "More
+ * offers" list, which passes the admin's `more_card_cta`. Everywhere else the
+ * word is the site's own, because that key belongs to that section.
+ */
+export function OfferRow({ offer, eyebrow, logo: logoOverride, cta }: { offer: SpecialOffer; eyebrow?: string | null; logo?: string | null; cta?: string }) {
   // EVERY bonus type carries a Claim. It used to be the Special Offers type
   // alone, which meant a Free Spins or Cashback bonus with a perfectly good
   // link rendered no way to take it. Where the button GOES is decided below:
@@ -60,7 +65,7 @@ export function OfferRow({ offer, eyebrow, logo: logoOverride }: { offer: Specia
             rel="nofollow sponsored noopener" data-offer-id={offer.id}
             className="btn-blue inline-flex min-h-11 flex-1 items-center justify-center px-4 text-sm font-bold sm:flex-none"
           >
-            Claim ↗
+            {cta ?? 'Claim ↗'}
           </a>
         )}
       </span>
